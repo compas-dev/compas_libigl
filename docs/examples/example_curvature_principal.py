@@ -46,9 +46,9 @@ for vertex_idx, point in enumerate(vertices):
         pd2 = Vector(pd2x, pd2y, pd2z).scaled(principal_scale * abs(PV2[vertex_idx]))
 
         # Maximum principal direction (black)
-        viewer.scene.add(Line(point - pd1, point + pd1), linecolor=Color.black(), linewidth=20)
+        viewer.scene.add(Line(point - pd1, point + pd1), linewidth=2)
         # Minimum principal direction (black)
-        viewer.scene.add(Line(point - pd2, point + pd2), linecolor=Color.black(), linewidth=20)
+        viewer.scene.add(Line(point - pd2, point + pd2), linewidth=1)
 
 
 viewer.show()
