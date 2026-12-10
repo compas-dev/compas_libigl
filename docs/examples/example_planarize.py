@@ -1,4 +1,5 @@
-import compas
+from pathlib import Path
+
 from compas.colors import Color
 from compas.colors import ColorMap
 from compas.datastructures import Mesh
@@ -14,7 +15,7 @@ TOL = 0.02
 MAXDEV = 0.005
 KMAX = 500
 
-mesh_not_planarized = Mesh.from_obj(compas.get("tubemesh.obj"))
+mesh_not_planarized = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "tubemesh.off")
 mesh_not_planarized.name = "Not Planarized"
 
 # ==============================================================================

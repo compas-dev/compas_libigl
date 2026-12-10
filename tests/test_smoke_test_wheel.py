@@ -36,9 +36,8 @@ def test_consumer_branch_builds_strict_pyright_command(monkeypatch, tmp_path: Pa
     monkeypatch.setattr(smoke_test_wheel.subprocess, "run", lambda command, **kwargs: calls.append((command, kwargs)))
 
     wheel = tmp_path / "package.whl"
-    constraint = tmp_path / "constraint.txt"
     consumer = tmp_path / "consumer.py"
-    smoke_test_wheel.smoke_test(wheel, constraint, consumer)
+    smoke_test_wheel.smoke_test(wheel, consumer)
 
     environment = tmp_path / "environment"
     python = smoke_test_wheel.environment_python(environment)
@@ -90,4 +89,4 @@ def test_consumer_branch_propagates_pyright_failure(monkeypatch, tmp_path: Path)
     monkeypatch.setattr(smoke_test_wheel.subprocess, "run", run)
 
     with pytest.raises(subprocess.CalledProcessError):
-        smoke_test_wheel.smoke_test(tmp_path / "package.whl", tmp_path / "constraint.txt", tmp_path / "consumer.py")
+        smoke_test_wheel.smoke_test(tmp_path / "package.whl", tmp_path / "consumer.py")

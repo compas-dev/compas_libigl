@@ -1,4 +1,5 @@
-import compas
+from pathlib import Path
+
 import numpy as np
 from compas.colors import Color
 from compas.datastructures import Mesh
@@ -12,14 +13,14 @@ from compas_libigl.intersections import intersection_rays_mesh
 # Input geometry
 # ==============================================================================
 
-mesh = Mesh.from_obj(compas.get("tubemesh.obj"))
+mesh = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "tubemesh.off")
 triangle_mesh = mesh.triangulated()
 
 # ==============================================================================
 # Rays
 # ==============================================================================
 
-centroid = mesh.centroid()
+centroid = mesh.centroid
 base = Point(centroid[0], centroid[1], centroid[2])
 base.z = 0
 

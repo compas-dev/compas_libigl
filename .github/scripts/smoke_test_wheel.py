@@ -44,8 +44,8 @@ def environment_site_packages(environment: Path) -> Path:
     return environment / "lib" / version / "site-packages"
 
 
-def smoke_test(wheel: Path, constraint: Path, consumer: Path | None = None) -> None:
-    """Install ``wheel`` with ``constraint`` and verify its public surface."""
+def smoke_test(wheel: Path, consumer: Path | None = None) -> None:
+    """Install ``wheel`` and its declared dependencies, then verify its public surface."""
     if consumer:
         consumer = consumer.resolve()
     with tempfile.TemporaryDirectory(prefix="compas-libigl-wheel-") as directory:
@@ -58,8 +58,6 @@ def smoke_test(wheel: Path, constraint: Path, consumer: Path | None = None) -> N
             "pip",
             "install",
             "--disable-pip-version-check",
-            "--constraint",
-            str(constraint),
             str(wheel),
         ]
         if consumer:
@@ -110,13 +108,12 @@ def main() -> None:
     """Smoke-test the one wheel found in a wheelhouse."""
     parser = argparse.ArgumentParser()
     parser.add_argument("wheelhouse", type=Path)
-    parser.add_argument("--constraint", required=True, type=Path)
     parser.add_argument("--consumer", type=Path)
     args = parser.parse_args()
     wheels = sorted(args.wheelhouse.glob("*.whl"))
     if len(wheels) != 1:
         raise SystemExit(f"Expected exactly one wheel in {args.wheelhouse}, found {len(wheels)}")
-    smoke_test(wheels[0], args.constraint, args.consumer)
+    smoke_test(wheels[0], args.consumer)
 
 
 if __name__ == "__main__":

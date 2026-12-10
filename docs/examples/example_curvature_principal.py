@@ -1,5 +1,5 @@
-import compas
-from compas.colors import Color
+from pathlib import Path
+
 from compas.datastructures import Mesh
 from compas.geometry import Line
 from compas.geometry import Point
@@ -12,7 +12,7 @@ from compas_libigl.curvature import trimesh_principal_curvature
 # Input geometry
 # ==============================================================================
 
-mesh = Mesh.from_obj(compas.get("tubemesh.obj"))
+mesh = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "tubemesh.off")
 triangle_mesh = mesh.triangulated()
 
 # ==============================================================================

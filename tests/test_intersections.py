@@ -1,16 +1,13 @@
-import compas
 import numpy as np
-from compas.datastructures import Mesh
 from compas.linalg import add_vectors
 from compas.linalg import scale_vector
 from compas_libigl.intersections import intersection_ray_mesh
 from compas_libigl.intersections import intersection_rays_mesh
 
 
-def test_intersection_ray_mesh():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
-    centroid = mesh.centroid()
+def test_intersection_ray_mesh(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
+    centroid = tubemesh.centroid
     ray = [centroid[0], centroid[1], 0], [0, 0, 1.0]
     hits = intersection_ray_mesh(ray, triangle_mesh.to_vertices_and_faces())
     assert len(hits) == 1
@@ -19,29 +16,29 @@ def test_intersection_ray_mesh():
     assert len(point) == 3
 
 
-def test_intersection_rays_mesh():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
+def test_intersection_rays_mesh(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
     M = triangle_mesh.to_vertices_and_faces()
-    centroid = mesh.centroid()
-    rays = [([centroid[0], centroid[1], 0], [0, 0, 1.0]), ([centroid[0], centroid[1], 1], [0, 0, -1.0])]
+    x, y, _ = tubemesh.centroid
+    top = max(tubemesh.vertices_attribute("z")) + 1.0
+    rays = [([x, y, 0], [0, 0, 1.0]), ([x, y, top], [0, 0, -1.0])]
     hits = intersection_rays_mesh(rays=rays, M=M)
-    assert len(hits) == 2
+    assert [len(ray_hits) for ray_hits in hits] == [1, 1]
 
 
-def test_intersection_rays_mesh_accepts_numpy_rays():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
+def test_intersection_rays_mesh_accepts_numpy_rays(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
     M = triangle_mesh.to_vertices_and_faces()
-    centroid = mesh.centroid()
+    x, y, _ = tubemesh.centroid
+    top = max(tubemesh.vertices_attribute("z")) + 1.0
     rays = np.asarray(
         [
-            [[centroid[0], centroid[1], 0.0], [0.0, 0.0, 1.0]],
-            [[centroid[0], centroid[1], 1.0], [0.0, 0.0, -1.0]],
+            [[x, y, 0.0], [0.0, 0.0, 1.0]],
+            [[x, y, top], [0.0, 0.0, -1.0]],
         ],
         dtype=np.float64,
     )
 
     hits = intersection_rays_mesh(rays=rays, M=M)
 
-    assert len(hits) == 2
+    assert [len(ray_hits) for ray_hits in hits] == [1, 1]

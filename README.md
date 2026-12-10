@@ -15,7 +15,7 @@ python -m pip install compas_libigl
 Python 3.12 or newer and a platform C++ toolchain are required. Create the locked development environment with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv sync --frozen --all-groups
+uv sync --locked --all-groups
 ```
 
 The authoritative local checks are:
@@ -30,6 +30,12 @@ uv build
 ```
 
 Thin Invoke conveniences are also available, for example `uv run invoke test` and `uv run invoke docs`.
+
+## Releasing
+
+After merging into `main`, run **prepare-release** from the Actions tab on `main` and choose `patch`, `minor`, or `major`. Review the generated `release/vX.Y.Z` pull request and approve its workflow runs if GitHub prompts you. Merging that pull request builds and verifies the native distributions, publishes to PyPI, creates the GitHub release, and deploys the versioned docs.
+
+PyPI Trusted Publishing uses repository `compas-dev/compas_libigl`, workflow `release.yml`, and environment `pypi`.
 
 ## Functionality
 

@@ -3,13 +3,13 @@
 Install [uv](https://docs.astral.sh/uv/) and create the locked environment:
 
 ```bash
-uv sync --frozen --all-groups
+uv sync --locked --all-groups
 ```
 
 This installs the Python project and development tools. It does not install the platform compiler or SDK described in [Compiler requirements](compiler.md). The editable native extension is rebuilt when the project is synchronized after native source changes:
 
 ```bash
-uv sync --reinstall-package compas-libigl --frozen --all-groups
+uv sync --reinstall-package compas-libigl --locked --all-groups
 ```
 
 Run tools through the locked environment:

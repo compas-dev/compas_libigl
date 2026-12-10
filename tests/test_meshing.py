@@ -1,4 +1,3 @@
-import compas
 from compas_libigl.meshing import (
     trimesh_remesh_along_isoline,
     trimesh_remesh_along_isolines,
@@ -10,10 +9,9 @@ from compas.geometry import PolygonalSurface
 from compas.geometry import Tessellation
 
 
-def test_trimesh_remesh_along_isoline():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
-    scalars = mesh.vertices_attribute("z")
+def test_trimesh_remesh_along_isoline(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
+    scalars = tubemesh.vertices_attribute("z")
     mean_z = sum(scalars) / len(scalars)
     vertices, triangles = trimesh_remesh_along_isoline(triangle_mesh.to_vertices_and_faces(), scalars, mean_z)
     assert len(vertices) > 0
@@ -23,11 +21,10 @@ def test_trimesh_remesh_along_isoline():
     assert len(Tessellation(vertices, triangles).triangles) == len(triangles)
 
 
-def test_trimesh_remesh_along_isolines():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
+def test_trimesh_remesh_along_isolines(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
     M = triangle_mesh.to_vertices_and_faces()
-    scalars = mesh.vertices_attribute("z")
+    scalars = tubemesh.vertices_attribute("z")
     z_min, z_max = min(scalars), max(scalars)
     # Create 5 evenly spaced isolines
     isovalues = [z_min + i * (z_max - z_min) / 5 for i in range(1, 5)]
@@ -38,9 +35,8 @@ def test_trimesh_remesh_along_isolines():
     assert len(G2) == len(F2)
 
 
-def test_trimesh_cut_mesh():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
+def test_trimesh_cut_mesh(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
     M = triangle_mesh.to_vertices_and_faces()
     V, F = M
     # Create cut flags: all ones means cut all edges
@@ -51,9 +47,8 @@ def test_trimesh_cut_mesh():
     assert len(Fn) == len(F)
 
 
-def test_trimesh_face_components():
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    triangle_mesh = mesh.triangulated()
+def test_trimesh_face_components(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
     M = triangle_mesh.to_vertices_and_faces()
     C = trimesh_face_components(M=M)
     # Component IDs, one per face
