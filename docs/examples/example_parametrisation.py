@@ -7,7 +7,7 @@ from compas.geometry import Scale
 from compas.geometry import Translation
 from compas_viewer import Viewer
 
-from compas_libigl.parametrisation import trimesh_lsc_mapping
+from compas_libigl.parametrisation import trimesh_lscm
 
 # ==============================================================================
 # Input geometry
@@ -26,11 +26,11 @@ mesh_lscm.vertices_attribute("z", 0)
 # Least-squares conformal map
 # ==============================================================================
 
-# lscm_uv = igl.trimesh_harmonic_mapping(mesh.to_vertices_and_faces())
-lscm_uv = trimesh_lsc_mapping(mesh.to_vertices_and_faces())
+triangle_mesh = mesh.triangulated()
+lscm_uv = trimesh_lscm(triangle_mesh.to_vertices_and_faces())
 
 for index, key in enumerate(mesh.vertices()):
-    mesh_lscm.vertex_attributes(key, "xy", lscm_uv[index])
+    mesh_lscm.set_vertex_point(key, [lscm_uv[index][0], lscm_uv[index][1], 0])
 
 # ==============================================================================
 # Visualization

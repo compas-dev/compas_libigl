@@ -1,14 +1,11 @@
 from pathlib import Path
 
 from compas.colors import Color
-from compas.geometry import Point
 from compas.datastructures import Mesh
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 
 from compas_libigl.mapping import map_pattern_to_mesh
-
-
 
 # ==============================================================================
 # Input geometry: 3D Mesh
@@ -17,22 +14,23 @@ from compas_libigl.mapping import map_pattern_to_mesh
 mesh = Mesh.from_obj(Path(__file__).parent.parent.parent / "data" / "minimal_surface.obj")
 
 
-
 for vertex in mesh.vertices():
-    x, y, z = mesh.vertex_attributes(vertex, "xyz")  # type: ignore
-    mesh.vertex_attributes(vertex, "xyz", [x, -z, y])
+    point = mesh.vertex_point(vertex)
+    mesh.set_vertex_point(vertex, [point.x, -point.z, point.y])
 
 # ==============================================================================
 # Get Lowest and Highest points
 # ==============================================================================
 
-aabb = mesh.aabb()
+aabb = mesh.aabb
+zmin = aabb.frame.point.z - 0.5 * aabb.zsize
+zmax = aabb.frame.point.z + 0.5 * aabb.zsize
 fixed_vertices = []
 
 
 for vertex in mesh.vertices():
-    x, y, z = mesh.vertex_attributes(vertex, "xyz")  # type: ignore
-    if abs(z-aabb.zmin) < 1e-3 or abs(z-aabb.zmax) < 1e-3:
+    z = mesh.vertex_point(vertex).z
+    if abs(z - zmin) < 1e-3 or abs(z - zmax) < 1e-3:
         fixed_vertices.append(vertex)
 
 # ==============================================================================

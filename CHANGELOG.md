@@ -18,8 +18,24 @@ Add missing igl functions to enable compas_slicer to drop the `libigl` dependenc
 
 ### Changed
 
+* Resolved COMPAS 3 from PyPI for development and distribution checks, and switched CI, documentation and release workflows to the published compas-actions v2 tag and the `main` branch.
+* Added explicit source/ray input validation and native result shape checks across numerical wrapper families, with documented `RuntimeError` failures for malformed backend results.
+* Added lowest/current NumPy and SciPy CI coverage and raised the Python 3.12 NumPy baseline to 1.26.
+* Made documentation examples explicit blocking Ruff and Pyright inputs and migrated their coordinate access to the current high-level mesh API.
+* Migrated tests and examples from triangulation strategy objects and in-place setup mutation to the accepted non-mutating `Mesh.triangulated()` conversion.
+* Standardized migrated triangle-mesh operations on structural `(vertices, triangles)` buffers, including NumPy arrays, with shared native buffer normalization at the libigl boundary.
+* Defined constant scalar fields as producing an empty isoline result instead of degenerate unused points.
+* Kept curvature as a package-owned direct API because its conventions do not match the core COMPAS plugin contract.
+* Aligned annotations and made Pyright a blocking continuous-integration check.
+* Marked built distributions as PEP 561 typed packages and added installed-wheel consumer verification.
+* Added reviewed stubs for all 13 native extension modules, completed annotations for every public wrapper and plugin implementation, and aligned structural inputs with `compas.typing`.
+* Updated the runtime and wheel-test dependency baseline to COMPAS 3.
+* Modernized dependency locking, documentation, native build provenance, continuous integration, and release workflows.
+* Registered lightweight category plugin modules through the current `compas.plugins` entry-point discovery mechanism, kept native implementations lazily imported, added non-mutating planarization normalization and result-shape checks, and removed the obsolete `__all_plugins__` list.
+
 ### Removed
 
+* Removed the requirement to construct `compas.geometry.Tessellation` objects before calling the migrated triangle-mesh operations.
 
 ## [0.7.6] 2025-09-04
 

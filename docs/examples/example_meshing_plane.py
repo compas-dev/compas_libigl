@@ -18,14 +18,20 @@ mesh.transform(S * R)
 
 # Calculate signed distances to plane
 plane = Plane([0, 0, 0], [0, 1, 1])
-distances = [plane.normal.dot(plane.point - mesh.vertex_coordinates(v)) for v in mesh.vertices()]
+distances = [plane.normal.dot(plane.point - mesh.vertex_point(vertex)) for vertex in mesh.vertices()]
 
-# Split mesh along plane
-V, F, L = trimesh_remesh_along_isoline(mesh.to_vertices_and_faces(), distances, 0)
+# Split the triangle mesh along the plane
+triangle_mesh = mesh.triangulated()
+V, F = trimesh_remesh_along_isoline(triangle_mesh.to_vertices_and_faces(), distances, 0)
 
 # Create meshes for parts below and above plane
-below = Mesh.from_vertices_and_faces(V, [F[i] for i, l in enumerate(L) if l == 0])
-above = Mesh.from_vertices_and_faces(V, [F[i] for i, l in enumerate(L) if l == 1])
+below_faces = []
+above_faces = []
+for face in F:
+    centroid = V[face].mean(axis=0).tolist()
+    (below_faces if plane.normal.dot(plane.point - centroid) >= 0 else above_faces).append(face)
+below = Mesh.from_vertices_and_faces(V, below_faces)
+above = Mesh.from_vertices_and_faces(V, above_faces)
 
 # Visualize
 viewer = Viewer()

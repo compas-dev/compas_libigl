@@ -1,25 +1,35 @@
-import numpy as np
-from compas.plugins import plugin
+from __future__ import annotations
 
-from compas_libigl import _massmatrix
+from compas.typing import VerticesFaces
+
+from compas_libigl._mesh import as_native_mesh
+from compas_libigl._mesh import validate_native_vector
+
+from . import _massmatrix
+
+__all__ = ["trimesh_massmatrix"]
 
 
-@plugin(category="trimesh")
-def trimesh_massmatrix(M):
+def trimesh_massmatrix(mesh: VerticesFaces) -> list[float]:
     """Compute the mass matrix of a triangle mesh.
 
     Parameters
     ----------
-    M : tuple[list[list[float]], list[list[int]]]
-        A mesh represented by a tuple of (vertices, faces)
-        where vertices are 3D points and faces are triangles
+    mesh
+        Structural vertex and triangle buffers.
 
     Returns
     -------
-    scipy.sparse.csc_matrix
-        The mass matrix in sparse format.
+    list[float]
+        The barycentric mass associated with every vertex.
+
+    Raises
+    ------
+    RuntimeError
+        If libigl does not return one mass value per mesh vertex.
+
     """
-    V, F = M
-    V = np.asarray(V, dtype=np.float64)
-    F = np.asarray(F, dtype=np.int32)
-    return _massmatrix.trimesh_massmatrix(V, F)
+    V, F = as_native_mesh(mesh, "mesh")
+    matrix = _massmatrix.trimesh_massmatrix(V, F)
+    diagonal = matrix.diagonal()
+    return validate_native_vector(diagonal, len(V), "mass matrix").tolist()

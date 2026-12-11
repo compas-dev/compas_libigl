@@ -1,13 +1,10 @@
-import compas
 from compas_libigl.mapping import map_mesh
 from compas.datastructures import Mesh
 
 
-def test_map_mesh():
-    # Create target mesh (using a mesh we know exists)
-    mesh = Mesh.from_off(compas.get("tubemesh.off"))
-    mesh.quads_to_triangles()  # Ensure we have a triangle mesh
-    v, f = mesh.to_vertices_and_faces()
+def test_map_mesh(tubemesh):
+    triangle_mesh = tubemesh.triangulated()
+    v, f = triangle_mesh.to_vertices_and_faces()
 
     # Create simple pattern mesh manually (grid pattern)
     # Use a smaller UV range to ensure pattern falls within target's parameterization

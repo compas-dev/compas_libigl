@@ -1,17 +1,15 @@
 from pathlib import Path
 
 from compas.colors import Color
-from compas.geometry import Polyline
 from compas.datastructures import Mesh
+from compas.geometry import Polyline
 from compas_viewer import Viewer
 from compas_viewer.config import Config
 from tessagon.adaptors.list_adaptor import ListAdaptor
 from tessagon.types.zig_zag_tessagon import ZigZagTessagon
 
 from compas_libigl.mapping import map_mesh
-from compas_libigl.parametrisation import trimesh_lsc_mapping
-
-from compas import json_dump
+from compas_libigl.parametrisation import trimesh_lscm
 
 # ==============================================================================
 # Input geometry: 3D Mesh
@@ -20,8 +18,8 @@ from compas import json_dump
 mesh = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "beetle.off")
 
 for vertex in mesh.vertices():
-    x, y, z = mesh.vertex_attributes(vertex, "xyz")  # type: ignore
-    mesh.vertex_attributes(vertex, "xyz", [x, -z, y])
+    point = mesh.vertex_point(vertex)
+    mesh.set_vertex_point(vertex, [point.x, -point.z, point.y])
 
 mesh.translate([2, 2, 0.5])
 
@@ -51,30 +49,31 @@ pf = tessagon_mesh["face_list"]
 # mv - mapped vertices
 # mf - mapped faces
 # mn - mapped normals
-# mg - mapped boundaries (True or False)
-# mb - mapped groups for polygons with holes (list of int)
+# boundary_flags - one flag per mapped face indicating boundary clipping
+# polygon_groups - one source pattern-polygon group per mapped face
 # ==============================================================================
-mv, mf, mn, mb, mg = map_mesh((v, f), (pv, pf))
+mv, mf, mn, boundary_flags, polygon_groups = map_mesh((v, f), (pv, pf))
 mesh_mapped = Mesh.from_vertices_and_faces(mv, mf)
 
 # ==============================================================================
 # Offset mesh by normals, normals are interpolated from the original mesh.
 # ==============================================================================
 mesh_mapped_offset = mesh_mapped.copy()
-for i in range(mesh_mapped.number_of_vertices()):   
-    mesh_mapped_offset.vertex_attributes(i, "xyz", mesh_mapped.vertex_attributes(i, "xyz") - mn[i]*0.001)
+for index, vertex in enumerate(mesh_mapped.vertices()):
+    offset = mn[index] * 0.001
+    mesh_mapped_offset.set_vertex_point(vertex, mesh_mapped.vertex_point(vertex) + -offset)
 
 # ==============================================================================
 # Get Boundary Polylines
 # ==============================================================================
 boundaries = []
-for i in range(len(mb)):
-    if not mb[i]:
+for i in range(len(boundary_flags)):
+    if not boundary_flags[i]:
         continue
     points = []
     for j in range(len(mf[i])):
-        id = mf[i][j]
-        points.append(mesh_mapped.vertex_attributes(id, "xyz") + mn[id]*0.002)
+        vertex = mf[i][j]
+        points.append(mesh_mapped.vertex_point(vertex) + mn[vertex] * 0.002)
     points.append(points[0])
     polyline = Polyline(points)
     boundaries.append(polyline)
@@ -97,10 +96,10 @@ for boundary in boundaries:
     viewer.scene.add(boundary, name="boundary", linecolor=Color.yellow(), linewidth=3)
 
 # To see where the pattern is mapped:
-uv = trimesh_lsc_mapping((v, f))
+uv = trimesh_lscm((v, f))
 mesh_flattened = mesh.copy()
-for i in range(mesh.number_of_vertices()):
-    mesh_flattened.vertex_attributes(i, "xyz", [uv[i][0], uv[i][1], 0])
+for index, vertex in enumerate(mesh.vertices()):
+    mesh_flattened.set_vertex_point(vertex, [uv[index][0], uv[index][1], 0])
 
 viewer.scene.add(mesh_flattened, name="mesh_flattened")
 viewer.show()

@@ -1,5 +1,5 @@
-import compas
-from compas.colors import Color
+from pathlib import Path
+
 from compas.datastructures import Mesh
 from compas.geometry import Line
 from compas.geometry import Point
@@ -12,15 +12,14 @@ from compas_libigl.curvature import trimesh_principal_curvature
 # Input geometry
 # ==============================================================================
 
-mesh = Mesh.from_obj(compas.get("tubemesh.obj"))
-trimesh = mesh.copy()
-trimesh.quads_to_triangles()
+mesh = Mesh.from_off(Path(__file__).parent.parent.parent / "data" / "tubemesh.off")
+triangle_mesh = mesh.triangulated()
 
 # ==============================================================================
 # Principal Curvature
 # ==============================================================================
 
-vertices, faces = trimesh.to_vertices_and_faces()
+vertices, faces = triangle_mesh.to_vertices_and_faces()
 PD1, PD2, PV1, PV2 = trimesh_principal_curvature((vertices, faces))
 
 # ==============================================================================
@@ -37,17 +36,19 @@ principal_scale = 0.3
 
 # Add principal direction lines
 for vertex_idx, point in enumerate(vertices):
-    if not trimesh.is_vertex_on_boundary(vertex_idx):
-        point = Point(*point)
+    if not mesh.is_vertex_on_boundary(vertex_idx):
+        point = Point(point[0], point[1], point[2])
 
         # Scale lines by curvature magnitude
-        pd1 = Vector(*PD1[vertex_idx]).scaled(principal_scale * abs(PV1[vertex_idx]))
-        pd2 = Vector(*PD2[vertex_idx]).scaled(principal_scale * abs(PV2[vertex_idx]))
+        pd1x, pd1y, pd1z = PD1[vertex_idx]
+        pd2x, pd2y, pd2z = PD2[vertex_idx]
+        pd1 = Vector(pd1x, pd1y, pd1z).scaled(principal_scale * abs(PV1[vertex_idx]))
+        pd2 = Vector(pd2x, pd2y, pd2z).scaled(principal_scale * abs(PV2[vertex_idx]))
 
         # Maximum principal direction (black)
-        viewer.scene.add(Line(point - pd1, point + pd1), linecolor=Color.black(), linewidth=20)
+        viewer.scene.add(Line(point - pd1, point + pd1), linewidth=2)
         # Minimum principal direction (black)
-        viewer.scene.add(Line(point - pd2, point + pd2), linecolor=Color.black(), linewidth=20)
+        viewer.scene.add(Line(point - pd2, point + pd2), linewidth=1)
 
 
 viewer.show()

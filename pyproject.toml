@@ -6,21 +6,27 @@ build-backend = "scikit_build_core.build"
 name = "compas_libigl"
 description = "libigl wrapper for COMPAS."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 authors = [
     { name = "tom van mele", email = "tom.v.mele@gmail.com" },
     { name = "Petras Vestartas", email = "petrasvestartas@gmail.com" },
 ]
-classifiers = ["License :: OSI Approved :: BSD License"]
+classifiers = ["License :: OSI Approved :: MIT License"]
 
 dynamic = ['version']
 dependencies = [
-    "compas >=2.0.0",
+    "compas>=3.0,<4",
+    "numpy>=1.26",
     "tessagon",
 ]
 
 [project.urls]
 Homepage = "https://compas.dev/compas_libigl/latest/"
+
+[project.entry-points."compas.plugins"]
+compas_libigl_intersections = "compas_libigl.plugins.intersections"
+compas_libigl_quadmesh = "compas_libigl.plugins.quadmesh"
+compas_libigl_trimesh = "compas_libigl.plugins.trimesh"
 
 # ============================================================================
 # pyproject dependecy groups
@@ -28,19 +34,37 @@ Homepage = "https://compas.dev/compas_libigl/latest/"
 
 [dependency-groups]
 dev = [
-    "ruff",
+    "bump-my-version>=1.2",
+    "invoke>=2.2",
+    "line-profiler",
     "pre-commit",
-    "build",
+    "pyright==1.1.414",
+    "ruff>=0.14",
+    { include-group = "build" },
     { include-group = "tests" },
     { include-group = "docs" },
 ]
+build = [
+    "build>=1.2",
+    "cibuildwheel==3.1.4",
+    "cmake>=3.15",
+    "nanobind>=1.3.2",
+    "ninja>=1.11",
+    "scikit-build-core>=0.10",
+    "twine>=6",
+    "wheel",
+]
 tests = [
-    "pytest",
-    "numpy",
+    "pytest>=7",
 ]
 docs = [
-    "sphinx",
-    "sphinx-compas-theme",
+    "compas-viewer>=3,<4",
+    "mike>=2",
+    "mkdocs>=1.6",
+    "mkdocs-autorefs>=1.4",
+    "mkdocs-material>=9.5",
+    "mkdocs-section-index>=0.3",
+    "mkdocstrings[python]>=0.30",
 ]
 
 # ============================================================================
@@ -65,7 +89,6 @@ norecursedirs = [
 addopts = [
     "-ra",
     "--strict-markers",
-    "--doctest-glob=*.rst",
     "--tb=short",
     "--import-mode=importlib",
 ]
@@ -100,11 +123,12 @@ CMAKE_POLICY_DEFAULT_CMP0135 = "NEW"
 # ============================================================================
 
 [tool.cibuildwheel]
+build = ["cp312-*"]
 build-verbosity = 3
-test-requires = ["numpy", "compas", "pytest", "build", "tessagon"]
-test-command = "pip install numpy compas && pip list && pytest {project}/tests"
+test-requires = ["pytest", "build"]
+test-command = "pytest {project}/tests"
 build-frontend = "pip"
-manylinux-x86_64-image = "manylinux2014"
+manylinux-x86_64-image = "manylinux_2_28"
 skip = ["*_i686", "*-musllinux_*", "*-win32", "pp*"]
 macos.environment.MACOSX_DEPLOYMENT_TARGET = "11.00"
 macos.archs = ["x86_64", "arm64"]
@@ -133,13 +157,16 @@ replace = "[{new_version}] {now:%Y-%m-%d}"
 # code style configuration
 # ============================================================================
 
-[tool.black]
-line-length = 179
-
 [tool.ruff]
 line-length = 179
 indent-width = 4
-target-version = "py39"
+target-version = "py312"
+extend-include = ["docs/examples/**/*.py"]
+
+[tool.pyright]
+include = [".github/scripts", "docs/examples", "recipe", "src/compas_libigl", "tasks.py", "tests"]
+exclude = ["site"]
+pythonVersion = "3.12"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
@@ -151,7 +178,6 @@ force-single-line = true
 "__init__.py" = ["I001"]
 "tests/*" = ["I001"]
 "tasks.py" = ["I001"]
-"docs/examples/*.py" = []
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
@@ -162,3 +188,4 @@ max-doc-length = 179
 [tool.ruff.format]
 docstring-code-format = true
 docstring-code-line-length = "dynamic"
+exclude = ["docs/**/*.md"]
