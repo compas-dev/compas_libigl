@@ -1,37 +1,34 @@
 [
   {
-    "name": "Latest",
-    "version": "latest",
-    "url": "https://compas.dev/compas_libigl/latest/"
-  },
-  {
-    "name": "0.7.6 (stable)",
     "version": "0.7.6",
-    "url": "https://compas.dev/compas_libigl/0.7.6/"
+    "title": "0.7.6",
+    "aliases": [
+      "stable"
+    ]
   },
   {
-    "name": "0.6.0",
     "version": "0.6.0",
-    "url": "https://compas.dev/compas_libigl/0.6.0/"
+    "title": "0.6.0",
+    "aliases": []
   },
   {
-    "name": "0.5.0",
     "version": "0.5.0",
-    "url": "https://compas.dev/compas_libigl/0.5.0/"
+    "title": "0.5.0",
+    "aliases": []
   },
   {
-    "name": "0.4.0",
     "version": "0.4.0",
-    "url": "https://compas.dev/compas_libigl/0.4.0/"
+    "title": "0.4.0",
+    "aliases": []
   },
   {
-    "name": "0.3.1",
     "version": "0.3.1",
-    "url": "https://compas.dev/compas_libigl/0.3.1/"
+    "title": "0.3.1",
+    "aliases": []
   },
   {
-    "name": "0.2.5",
     "version": "0.2.5",
-    "url": "https://compas.dev/compas_libigl/0.2.5/"
+    "title": "0.2.5",
+    "aliases": []
   }
 ]
