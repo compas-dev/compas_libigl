@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Removed
+
+
+## [0.8.0] 2026-12-11
+
+### Added
+
 Add missing igl functions to enable compas_slicer to drop the `libigl` dependency entirely:
 
 - `cotmatrix` module: `trimesh_cotmatrix`, `trimesh_cotmatrix_entries`
